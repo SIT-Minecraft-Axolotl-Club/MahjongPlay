@@ -8,6 +8,7 @@ import org.bukkit.event.Listener
 import org.bukkit.event.block.BlockBreakEvent
 import org.bukkit.event.player.PlayerJoinEvent
 import org.bukkit.event.player.PlayerQuitEvent
+import org.bukkit.event.world.EntitiesLoadEvent
 import org.bukkit.plugin.java.JavaPlugin
 import fr.skytasul.glowingentities.GlowingEntities
 
@@ -22,8 +23,10 @@ class MahjongPlayPlugin : JavaPlugin(), Listener {
         private set
 
     /**
-     * 讓牌河中相同的牌只對單一玩家發光。GlowingEntities 靠反射操作伺服器內部，
-     * 不支援的伺服器版本會初始化失敗；此時為 null，只停用發光，麻將照常運作。
+     * Makes matching tiles in the discard pile glow for one player only.
+     * GlowingEntities uses reflection on server internals, so it fails to
+     * initialize on unsupported server versions. Then this is null: only the
+     * glow is disabled, and mahjong still works.
      */
     var glowingEntities: GlowingEntities? = null
         private set
@@ -72,6 +75,11 @@ class MahjongPlayPlugin : JavaPlugin(), Listener {
     fun onPlayerQuit(event: PlayerQuitEvent) {
         val uuid = event.player.uniqueId.toString()
         tableManager.leaveTable(uuid)
+    }
+
+    @EventHandler
+    fun onEntitiesLoad(event: EntitiesLoadEvent) {
+        tableManager.onChunkEntitiesLoaded(event.chunk)
     }
 
     @EventHandler

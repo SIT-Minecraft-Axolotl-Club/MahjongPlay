@@ -3,6 +3,7 @@ package com.mahjongplay.table
 import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.format.NamedTextColor
 import net.kyori.adventure.text.format.TextDecoration
+import org.bukkit.Chunk
 import org.bukkit.Color
 import org.bukkit.Location
 import org.bukkit.Material
@@ -194,6 +195,53 @@ class MahjongTable(val center: Location, val gameLengthText: String = "半庄", 
 
     fun isProtectedBlock(loc: Location): Boolean {
         return placedBlocks.any { it.blockX == loc.blockX && it.blockY == loc.blockY && it.blockZ == loc.blockZ && it.world == loc.world }
+    }
+
+    /**
+     * Returns true if any of this table's floating entities are in the given chunk.
+     * The join hint is at the center block. The ready/start buttons are at
+     * center x-0.5 and x+0.5 (blockX and blockX+1). If the table is on a chunk
+     * border, these entities are in two different chunks.
+     */
+    fun hasEntitiesInChunk(chunk: Chunk): Boolean {
+        if (chunk.world != center.world) return false
+        val chunkZ = center.blockZ shr 4
+        if (chunk.z != chunkZ) return false
+        return chunk.x == center.blockX shr 4 || chunk.x == (center.blockX + 1) shr 4
+    }
+
+    /**
+     * Respawns floating entities that are no longer valid.
+     *
+     * These entities are not persistent (isPersistent = false). When no player
+     * is near and the chunk unloads, the server deletes them, and they do not
+     * come back when the chunk loads again. The references held here then
+     * become invalid.
+     *
+     * The join hint and its interaction entity are spawned again. For invalid
+     * ready/start buttons, only the references are cleared. A later call to
+     * [updateJoinDisplay] decides from the player count if they must spawn again.
+     *
+     * @return true if entities were respawned. The interaction entity UUIDs
+     * then changed, so the caller must register them again.
+     */
+    fun respawnMissingEntities(): Boolean {
+        // Skip tables that are not spawned yet or are destroyed, to prevent duplicate entities
+        if (placedBlocks.isEmpty()) return false
+
+        var changed = false
+        if (joinTextDisplay?.isValid != true || joinInteraction?.isValid != true) {
+            joinTextDisplay?.remove(); joinTextDisplay = null
+            joinInteraction?.remove(); joinInteraction = null
+            spawnJoinDisplay()
+            changed = true
+        }
+        val buttons = listOf(startTextDisplay, startInteraction, readyTextDisplay, readyInteraction)
+        if (buttons.any { it != null && !it.isValid }) {
+            hideActionButtons()
+            changed = true
+        }
+        return changed
     }
 
     fun removeEntities() {

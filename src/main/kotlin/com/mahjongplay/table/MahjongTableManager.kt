@@ -11,6 +11,7 @@ import com.mahjongplay.model.MahjongRule
 import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.format.NamedTextColor
 import org.bukkit.Bukkit
+import org.bukkit.Chunk
 import org.bukkit.Location
 import org.bukkit.configuration.file.YamlConfiguration
 import java.io.File
@@ -66,6 +67,24 @@ class MahjongTableManager : GameRegistry {
         session.table.startInteraction?.uniqueId?.let { startInteractionToTable[it] = session.tableId }
         session.table.readyInteraction?.uniqueId?.let { readyInteractionToTable[it] = session.tableId }
         updateTableDisplay(session)
+    }
+
+    /**
+     * Called after the entities of a chunk load. Table floating entities are
+     * not persistent, so they disappear when the chunk unloads. This respawns
+     * them for the tables in this chunk and registers the new interaction
+     * entity UUIDs.
+     */
+    fun onChunkEntitiesLoaded(chunk: Chunk) {
+        tables.values
+            .filter { it.table.hasEntitiesInChunk(chunk) }
+            .forEach { session ->
+                if (!session.table.respawnMissingEntities()) return@forEach
+                joinInteractionToTable.values.removeAll { it == session.tableId }
+                startInteractionToTable.values.removeAll { it == session.tableId }
+                readyInteractionToTable.values.removeAll { it == session.tableId }
+                registerJoinInteraction(session)
+            }
     }
 
     fun joinTable(tableId: UUID, playerUUID: String, playerName: String): Boolean {
