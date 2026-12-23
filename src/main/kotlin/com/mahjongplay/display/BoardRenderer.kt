@@ -263,8 +263,8 @@ class BoardRenderer(
             if (display.tile == tile) {
                 display.entity?.let { e ->
                     try {
-                        glowing.setGlowing(e, bukkitPlayer, ChatColor.YELLOW)
-                    } catch (_: ReflectiveOperationException) {}
+                        glowing?.setGlowing(e, bukkitPlayer, ChatColor.YELLOW)
+                    } catch (_: Exception) {}
                 }
                 highlighted += display
             }
@@ -278,8 +278,8 @@ class BoardRenderer(
             display.entity?.let { e ->
                 if (bukkitPlayer != null) {
                     try {
-                        glowing.unsetGlowing(e, bukkitPlayer)
-                    } catch (_: ReflectiveOperationException) {}
+                        glowing?.unsetGlowing(e, bukkitPlayer)
+                    } catch (_: Exception) {}
                 }
             }
         }
@@ -309,8 +309,8 @@ class BoardRenderer(
                 display.entity?.let { e ->
                     if (bukkitPlayer != null) {
                         try {
-                            glowing.setGlowing(e, bukkitPlayer, ChatColor.RED)
-                        } catch (_: ReflectiveOperationException) {}
+                            glowing?.setGlowing(e, bukkitPlayer, ChatColor.RED)
+                        } catch (_: Exception) {}
                     }
                 }
             }
@@ -328,8 +328,8 @@ class BoardRenderer(
             display.entity?.let { e ->
                 if (bukkitPlayer != null) {
                     try {
-                        glowing.unsetGlowing(e, bukkitPlayer)
-                    } catch (_: ReflectiveOperationException) {}
+                        glowing?.unsetGlowing(e, bukkitPlayer)
+                    } catch (_: Exception) {}
                 }
             }
         }
@@ -365,8 +365,8 @@ class BoardRenderer(
                 display.entity?.let { e ->
                     if (bukkitPlayer != null) {
                         try {
-                            glowing.setGlowing(e, bukkitPlayer, ChatColor.YELLOW)
-                        } catch (_: ReflectiveOperationException) {}
+                            glowing?.setGlowing(e, bukkitPlayer, ChatColor.YELLOW)
+                        } catch (_: Exception) {}
                     }
                 }
                 highlighted += display

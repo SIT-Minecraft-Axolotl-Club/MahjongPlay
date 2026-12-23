@@ -12,16 +12,11 @@ repositories {
     mavenCentral()
     maven("https://repo.papermc.io/repository/maven-public/")
     maven("https://jitpack.io")
-    maven("https://shynixn.github.io/MCCoroutine/repository")
 }
 
 dependencies {
     // Paper API
     compileOnly("io.papermc.paper:paper-api:1.21.4-R0.1-SNAPSHOT")
-
-    // MCCoroutine for Bukkit-safe coroutines
-    implementation("com.github.shynixn.mccoroutine:mccoroutine-bukkit-api:2.20.0")
-    implementation("com.github.shynixn.mccoroutine:mccoroutine-bukkit-core:2.20.0")
 
     // Kotlin coroutines
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.9.0")
@@ -31,7 +26,8 @@ dependencies {
     implementation("com.github.mahjong4j:mahjong4j:0.3.2")
 
     // GlowingEntities - per-player entity glow without ProtocolLib
-    implementation("fr.skytasul:glowingentities:1.4.10")
+    // 2.x reads the server version via Paper's ServerBuildInfo, so 26.x version strings parse correctly
+    implementation("fr.skytasul:glowingentities:2.1.0")
 }
 
 kotlin {
@@ -45,9 +41,9 @@ tasks {
 
         relocate("org.mahjong4j", "com.mahjongplay.libs.mahjong4j")
         relocate("fr.skytasul.glowingentities", "com.mahjongplay.libs.glowingentities")
+        relocate("fr.skytasul.reflection", "com.mahjongplay.libs.reflection")
         relocate("kotlinx.serialization", "com.mahjongplay.libs.serialization")
         relocate("kotlinx.coroutines", "com.mahjongplay.libs.coroutines")
-        relocate("com.github.shynixn.mccoroutine", "com.mahjongplay.libs.mccoroutine")
 
         mergeServiceFiles()
     }

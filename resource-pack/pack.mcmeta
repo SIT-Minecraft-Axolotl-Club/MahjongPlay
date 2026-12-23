@@ -1,6 +1,12 @@
 {
   "pack": {
     "pack_format": 46,
+    "supported_formats": {
+      "min_inclusive": 46,
+      "max_inclusive": 104
+    },
+    "min_format": 46,
+    "max_format": 104,
     "description": "MahjongCraft Resource Pack - 3D Mahjong Tile Models"
   }
 }

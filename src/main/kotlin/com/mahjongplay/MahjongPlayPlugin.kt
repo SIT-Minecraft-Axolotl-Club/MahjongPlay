@@ -21,12 +21,21 @@ class MahjongPlayPlugin : JavaPlugin(), Listener {
     lateinit var tableManager: MahjongTableManager
         private set
 
-    lateinit var glowingEntities: GlowingEntities
+    /**
+     * 讓牌河中相同的牌只對單一玩家發光。GlowingEntities 靠反射操作伺服器內部，
+     * 不支援的伺服器版本會初始化失敗；此時為 null，只停用發光，麻將照常運作。
+     */
+    var glowingEntities: GlowingEntities? = null
         private set
 
     override fun onEnable() {
         instance = this
-        glowingEntities = GlowingEntities(this)
+        glowingEntities = try {
+            GlowingEntities(this)
+        } catch (e: Exception) {
+            logger.warning("GlowingEntities 初始化失败，已停用牌河高亮功能 (${e.message})")
+            null
+        }
         tableManager = MahjongTableManager()
 
         getCommand("mahjong")?.let {
@@ -46,9 +55,7 @@ class MahjongPlayPlugin : JavaPlugin(), Listener {
     }
 
     override fun onDisable() {
-        if (::glowingEntities.isInitialized) {
-            glowingEntities.disable()
-        }
+        glowingEntities?.disable()
         if (::tableManager.isInitialized) {
             tableManager.saveTables(dataFolder)
             tableManager.shutdown()
